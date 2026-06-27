@@ -1,0 +1,29 @@
+# Field labels used to match handwritten headings on your scans.
+field_labels:
+  name: ["name", "student", "author", "signed"]
+  date: ["date", "dated", "submitted"]
+  title: ["title", "subject", "topic", "re", "heading"]
+
+# Output filename pattern. Available tokens: {name}, {date}, {title}
+filename_template: "{name}_{date}_{title}"
+
+# Date format in filenames
+date_format: "%Y-%m-%d"
+
+# OCR backend: auto, tesseract, easyocr, vision
+ocr_backend: auto
+
+# OpenAI model when using vision OCR or --vision-fields
+vision_model: gpt-4o-mini
+
+# Skip renaming when fewer than this fraction of fields are found
+min_confidence: 0.35
+
+# Light contrast/sharpen pass before OCR
+preprocess: true
+
+# Keep originals and write renamed copies
+copy_instead_of_move: true
+
+# Placeholder when a field is missing
+unknown_token: unknown
