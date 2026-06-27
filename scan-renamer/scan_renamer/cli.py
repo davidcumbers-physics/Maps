@@ -7,6 +7,7 @@ from rich.table import Table
 import typer
 
 from scan_renamer.config import AppConfig, load_config
+from scan_renamer.names import load_expected_names
 from scan_renamer.extractor import extract_fields
 from scan_renamer.ocr import extract_text
 from scan_renamer.renamer import apply_rename, plan_rename
@@ -90,11 +91,18 @@ def process(
         "--vision-fields",
         help="Use OpenAI vision to extract name/date/title directly.",
     ),
+    names_file: Path | None = typer.Option(
+        None,
+        "--names-file",
+        help="Text file with one expected name per line for fuzzy matching.",
+    ),
 ) -> None:
     """Process one or more scanned pages and rename them."""
     config = load_config(config_path)
     if ocr:
         config.ocr_backend = ocr
+    if names_file:
+        config.expected_names = load_expected_names(names_file, inline=config.expected_names)
 
     output_dir = output or (input_path if input_path.is_dir() else input_path.parent)
     files = _iter_inputs(input_path)

@@ -31,6 +31,23 @@ export OPENAI_API_KEY=sk-...
 scan-renamer process ./scans --ocr vision --vision-fields
 ```
 
+### Matching against a known name list
+
+If you already know who might appear on the scans (for example a class roster), provide a list of expected names. The app will fuzzy-match OCR output to the closest name, which helps when handwriting is misread (`Jone Doe` → `Jane Doe`) or when the name appears without a clear `Name:` label.
+
+```bash
+scan-renamer process ./scans --names-file names.txt
+```
+
+Or in config:
+
+```yaml
+expected_names_file: names.txt
+name_match_threshold: 0.72
+```
+
+Names file format: one name per line, `#` for comments.
+
 ## Install
 
 ```bash

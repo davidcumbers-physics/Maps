@@ -10,6 +10,7 @@ from pathlib import Path
 from dateutil import parser as date_parser
 
 from scan_renamer.config import AppConfig
+from scan_renamer.names import match_expected_name
 
 
 @dataclass
@@ -92,8 +93,25 @@ def extract_fields_heuristic(text: str, config: AppConfig) -> ExtractedFields:
                 result.title = _clean_value(line)
                 break
 
+    result = _apply_expected_names(result, config)
     found = sum(1 for value in (result.name, result.date, result.title) if value)
     result.confidence = found / 3
+    return result
+
+
+def _apply_expected_names(result: ExtractedFields, config: AppConfig) -> ExtractedFields:
+    if not config.expected_names:
+        return result
+    matched_name, score, _source = match_expected_name(
+        result.name,
+        result.raw_text,
+        config.expected_names,
+        threshold=config.name_match_threshold,
+    )
+    if matched_name:
+        result.name = matched_name
+        if score >= config.name_match_threshold:
+            result.confidence = max(result.confidence, 0.5)
     return result
 
 
@@ -109,11 +127,19 @@ def extract_fields_vision(image_path: str, config: AppConfig) -> ExtractedFields
     image.save(buffer, format="PNG")
     encoded = __import__("base64").b64encode(buffer.getvalue()).decode("ascii")
 
+    names_hint = ""
+    if config.expected_names:
+        joined = ", ".join(config.expected_names)
+        names_hint = (
+            f" The writer's name is likely one of these known people: {joined}. "
+            "Choose the closest match when handwriting is unclear."
+        )
     prompt = (
         "Read this scanned handwritten page and return JSON with keys "
         '"name", "date", and "title". '
         "Use null when a field is missing. "
-        'Date should be ISO format YYYY-MM-DD when possible. '
+        'Date should be ISO format YYYY-MM-DD when possible.'
+        f"{names_hint} "
         "Return only JSON."
     )
     client = OpenAI()
@@ -136,7 +162,7 @@ def extract_fields_vision(image_path: str, config: AppConfig) -> ExtractedFields
     )
     payload = json.loads(response.choices[0].message.content or "{}")
     parsed_date = _parse_date(payload.get("date") or "") if payload.get("date") else None
-    return ExtractedFields(
+    result = ExtractedFields(
         name=_clean_value(payload["name"]) if payload.get("name") else None,
         date=parsed_date,
         title=_clean_value(payload["title"]) if payload.get("title") else None,
@@ -144,6 +170,7 @@ def extract_fields_vision(image_path: str, config: AppConfig) -> ExtractedFields
         confidence=0.9,
         source="vision",
     )
+    return _apply_expected_names(result, config)
 
 
 def extract_fields(

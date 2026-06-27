@@ -27,6 +27,9 @@ class AppConfig:
     preprocess: bool = True
     copy_instead_of_move: bool = True
     unknown_token: str = "unknown"
+    expected_names: list[str] = field(default_factory=list)
+    expected_names_file: str | None = None
+    name_match_threshold: float = 0.72
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "AppConfig":
@@ -43,6 +46,9 @@ class AppConfig:
             preprocess=bool(data.get("preprocess", True)),
             copy_instead_of_move=bool(data.get("copy_instead_of_move", True)),
             unknown_token=data.get("unknown_token", "unknown"),
+            expected_names=list(data.get("expected_names", [])),
+            expected_names_file=data.get("expected_names_file"),
+            name_match_threshold=float(data.get("name_match_threshold", 0.72)),
         )
 
 
@@ -51,4 +57,12 @@ def load_config(path: Path | None) -> AppConfig:
         return AppConfig()
     with path.open(encoding="utf-8") as handle:
         data = yaml.safe_load(handle) or {}
-    return AppConfig.from_dict(data)
+    config = AppConfig.from_dict(data)
+    if config.expected_names_file:
+        from scan_renamer.names import load_expected_names
+
+        names_path = Path(config.expected_names_file)
+        if not names_path.is_absolute() and path.parent:
+            names_path = path.parent / names_path
+        config.expected_names = load_expected_names(names_path, inline=config.expected_names)
+    return config
