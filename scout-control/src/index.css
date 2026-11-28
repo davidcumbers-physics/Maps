@@ -32,10 +32,11 @@ body {
   margin: 0;
   color: var(--ink);
   font-family: var(--font);
-  background:
-    radial-gradient(1200px 700px at 12% -10%, #f7d48a 0%, transparent 55%),
-    radial-gradient(900px 600px at 100% 0%, #9ec4d4 0%, transparent 50%),
-    linear-gradient(160deg, var(--bg-0), var(--bg-1) 55%, #c9d8e1);
+  background-color: #d7e4eb;
+  background-image:
+    radial-gradient(1000px 620px at 8% -8%, rgba(247, 212, 138, 0.55), transparent 60%),
+    radial-gradient(900px 640px at 92% 0%, rgba(158, 196, 212, 0.55), transparent 58%),
+    linear-gradient(180deg, #eaf1f5 0%, #d7e4eb 48%, #c9d8e1 100%);
   background-attachment: fixed;
 }
 
@@ -376,6 +377,10 @@ kbd {
   align-content: start;
 }
 
+.camera-view {
+  align-self: start;
+}
+
 .camera-view,
 .drive-pad,
 .sensor-panel {
@@ -392,6 +397,7 @@ kbd {
   border-radius: var(--radius);
   aspect-ratio: 16 / 10;
   background: var(--steel);
+  line-height: 0;
 }
 
 .camera-frame img {
@@ -434,7 +440,7 @@ kbd {
 .camera-badge {
   position: absolute;
   top: 0.85rem;
-  left: 0.85rem;
+  right: 0.85rem;
   padding: 0.35rem 0.65rem;
   border-radius: 999px;
   background: rgba(19, 32, 40, 0.72);

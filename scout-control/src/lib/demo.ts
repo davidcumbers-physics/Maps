@@ -139,13 +139,13 @@ export class DemoRobot {
 
     ctx.fillStyle = '#f0a202'
     ctx.font = '600 18px Sora, sans-serif'
-    ctx.fillText('DEMO CAMERA', 24, 36)
+    ctx.fillText('DEMO CAMERA', 36, 40)
     ctx.fillStyle = 'rgba(232,240,244,0.75)'
     ctx.font = '500 13px IBM Plex Mono, monospace'
     ctx.fillText(
       `pose  x ${this.x.toFixed(2)}  y ${this.y.toFixed(2)}  θ ${((this.heading * 180) / Math.PI).toFixed(0)}°`,
-      24,
-      58,
+      36,
+      62,
     )
 
     // Scout body silhouette
